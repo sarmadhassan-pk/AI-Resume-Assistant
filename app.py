@@ -1,7 +1,5 @@
 import io
 import os
-from typing import Optional
-
 import streamlit as st
 from groq import Groq
 from pypdf import PdfReader
@@ -57,184 +55,137 @@ Requirements:
 # ---------------------------- Styling ------------------------------------
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-:root {
-  --bg: #080d19;
-  --panel: rgba(17, 27, 49, 0.78);
-  --panel-strong: #111b31;
-  --ink: #eaf0ff;
-  --muted: #9ba9c7;
-  --line: rgba(151, 170, 214, 0.18);
-  --accent: #8b7cff;
-  --accent-2: #31cdbe;
-}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
 
 html, body, [class*="css"] {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
+  color: #0f172a;
 }
 
 .stApp {
-  background: radial-gradient(ellipse at 12% 0%, #1b2850 0%, #0a1020 45%, #080d19 100%);
-  color: var(--ink);
+  background-color: #f8fafc;
+  color: #0f172a;
 }
 
 .block-container {
-  padding-top: 1.6rem;
+  padding-top: 1.75rem;
   padding-bottom: 2.5rem;
-  max-width: 1240px;
+  max-width: 1200px;
 }
 
 h1, h2, h3 {
-  font-family: 'Space Grotesk', sans-serif !important;
-  letter-spacing: -0.025em;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  color: #0f172a !important;
+  letter-spacing: -0.02em;
 }
 
-.hero {
-  padding: 1.6rem 1.9rem;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: linear-gradient(120deg, rgba(139, 124, 255, 0.18), rgba(49, 205, 190, 0.08));
+.hero-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #4f46e5;
+  border-radius: 14px;
+  padding: 1.5rem 1.75rem;
   margin-bottom: 1.1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
-.eyebrow {
-  color: #b4aaff;
-  font-size: 0.74rem;
+.hero-kicker {
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: #4f46e5;
+  margin-bottom: 0.35rem;
 }
 
-.hero h1 {
-  font-size: 2.35rem;
-  margin: 0.25rem 0 0.35rem;
-  line-height: 1.15;
+.hero-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.4rem 0;
+  line-height: 1.2;
 }
 
-.hero p {
-  color: #c5d0ea;
-  margin: 0;
+.hero-subtitle {
   font-size: 1rem;
+  color: #475569;
+  margin: 0;
 }
 
-.status-bar {
+.status-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-bottom: 1.25rem;
+  gap: 0.6rem;
+  margin: 0.75rem 0 1.35rem 0;
 }
 
-.pill {
+.status-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.38rem 0.8rem;
+  padding: 0.4rem 0.85rem;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  border: 1px solid var(--line);
-  background: rgba(17, 27, 49, 0.75);
-  color: var(--muted);
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
 }
 
-.pill.ready {
-  border-color: rgba(49, 205, 190, 0.45);
-  background: rgba(49, 205, 190, 0.12);
-  color: #8cf2e6;
+.status-chip.done {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #6ee7b7;
 }
 
-.card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+.section-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
   padding: 1.25rem 1.35rem;
-  margin-bottom: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-.step-badge {
-  display: inline-block;
-  font-size: 0.72rem;
+.step-label {
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #b4aaff;
-  background: rgba(139, 124, 255, 0.14);
-  border: 1px solid rgba(139, 124, 255, 0.3);
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  margin-bottom: 0.45rem;
+  letter-spacing: 0.06em;
+  color: #4f46e5;
+  margin-bottom: 0.25rem;
 }
 
-.result-box {
-  background: rgba(12, 20, 38, 0.85);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+.muted-note {
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.output-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
   padding: 1.35rem 1.5rem;
   margin-top: 1rem;
-}
-
-div.stButton > button[kind="primary"] {
-  background: linear-gradient(90deg, #8172ff, #4d9fff);
-  border: 0;
-  border-radius: 11px;
-  color: #ffffff;
-  font-weight: 700;
-  padding: 0.6rem 1.2rem;
-  transition: transform 0.12s ease, opacity 0.12s ease;
-}
-
-div.stButton > button[kind="primary"]:hover {
-  transform: translateY(-1px);
-  opacity: 0.95;
-}
-
-div.stButton > button {
-  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 [data-testid="stSidebar"] {
-  background: #0c1426;
-  border-right: 1px solid var(--line);
+  background-color: #ffffff;
+  border-right: 1px solid #e2e8f0;
 }
 
-[data-testid="stFileUploader"] {
-  background: rgba(139, 124, 255, 0.05);
-  border: 1px dashed rgba(160, 150, 255, 0.45);
-  border-radius: 14px;
-  padding: 0.5rem;
+div.stButton > button[kind="primary"] {
+  background-color: #4f46e5;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 0.55rem 1.15rem;
 }
 
-.stTextArea textarea, .stTextInput input {
-  background: #0c1529 !important;
-  color: #eaf0ff !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 11px !important;
-}
-
-.stTabs [data-baseweb="tab-list"] {
-  gap: 0.5rem;
-}
-
-.stTabs [data-baseweb="tab"] {
-  color: #b7c4df;
-  background: rgba(17, 27, 49, 0.55);
-  border-radius: 10px 10px 0 0;
-  padding: 0.55rem 1rem;
-}
-
-.stTabs [aria-selected="true"] {
-  color: #ffffff !important;
-  background: rgba(139, 124, 255, 0.2) !important;
-}
-
-.small-muted {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-hr {
-  border-color: var(--line);
+div.stButton > button[kind="primary"]:hover {
+  background-color: #4338ca;
+  color: #ffffff;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -288,13 +239,13 @@ def ask_groq(client: Groq, model: str, system_prompt: str, user_prompt: str) -> 
 
 
 def render_result(title: str, content: str, key: str):
-    st.markdown('<div class="result-box">', unsafe_allow_html=True)
-    col_title, col_dl, col_clr = st.columns([3, 1.1, 0.8])
+    st.markdown('<div class="output-card">', unsafe_allow_html=True)
+    col_title, col_dl, col_clr = st.columns([3.2, 1.1, 0.8])
     with col_title:
         st.markdown(f"### {title}")
     with col_dl:
         st.download_button(
-            "⬇️ Download .md",
+            "Download .md",
             data=content.encode("utf-8"),
             file_name=f"{key}.md",
             mime="text/markdown",
@@ -302,9 +253,10 @@ def render_result(title: str, content: str, key: str):
             use_container_width=True,
         )
     with col_clr:
-        if st.button("🗑️ Clear", key=f"clear_{key}", use_container_width=True):
+        if st.button("Clear", key=f"clear_{key}", use_container_width=True):
             st.session_state.pop(f"result_{key}", None)
             st.rerun()
+    st.markdown("---")
     st.markdown(content)
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -315,17 +267,17 @@ if "sample_loaded" not in st.session_state:
 
 # ---------------------------- Sidebar ------------------------------------
 with st.sidebar:
-    st.markdown("## ✨ CareerCraft AI")
-    st.caption("Practical AI-powered career copilot")
-    st.markdown("---")
+    st.markdown("## CareerCraft AI")
+    st.markdown('<p class="muted-note">Practical AI-powered career copilot</p>', unsafe_allow_html=True)
+    st.divider()
 
-    st.markdown("### 🔐 Groq Connection")
+    st.markdown("### Groq Connection")
     default_key = get_default_api_key()
     api_key = st.text_input(
         "Groq API key",
         value=default_key,
         type="password",
-        placeholder="gsk_…",
+        placeholder="gsk_...",
         help="Get an API key from console.groq.com. Used only for this session.",
     )
     model = st.selectbox(
@@ -335,8 +287,8 @@ with st.sidebar:
         help="Choose a model available to your Groq account.",
     )
 
-    st.markdown("---")
-    st.markdown("### ⚡ Quick Test")
+    st.divider()
+    st.markdown("### Quick Test")
     if st.button("Load sample resume & job", use_container_width=True):
         st.session_state["sample_loaded"] = True
         st.session_state["job_title_input"] = SAMPLE_JOB_TITLE
@@ -352,37 +304,36 @@ with st.sidebar:
             st.session_state["jd_input"] = ""
             st.rerun()
 
-    st.markdown("---")
+    st.divider()
     st.caption("Privacy tip: remove sensitive personal details before uploading.")
 
 # ---------------------------- Hero ---------------------------------------
 st.markdown("""
-<div class="hero">
-  <div class="eyebrow">CAREER TOOLS · POWERED BY GROQ</div>
-  <h1>Make your next move count. <span style="color:#b4aaff">✨</span></h1>
-  <p>Get clear resume feedback, understand ATS alignment, and prepare a stronger application.</p>
+<div class="hero-card">
+  <div class="hero-kicker">Career Tools · Powered by Groq</div>
+  <div class="hero-title">Make your next move count.</div>
+  <p class="hero-subtitle">Get clear resume feedback, check keyword alignment, and prepare a stronger application.</p>
 </div>
 """, unsafe_allow_html=True)
 
 # ---------------------------- Inputs -------------------------------------
-left, right = st.columns([1.02, 1], gap="large")
+left, right = st.columns([1, 1], gap="large")
 
 with left:
-    st.markdown('<div class="card">', unsafe_allow_html=True)
-    st.markdown('<div class="step-badge">Step 01</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.markdown('<div class="step-label">Step 1</div>', unsafe_allow_html=True)
     st.markdown("### Your Resume")
     uploaded = st.file_uploader(
         "Upload a resume (PDF, DOCX, TXT)",
         type=["pdf", "docx", "txt"],
-        label_visibility="collapsed",
     )
     if uploaded:
         try:
             resume_text = extract_text(uploaded)
             if resume_text.strip():
-                st.success(f"Loaded **{uploaded.name}** · {len(resume_text):,} characters")
+                st.success(f"Loaded {uploaded.name} ({len(resume_text):,} characters)")
                 with st.expander("Preview extracted resume text"):
-                    st.text(resume_text[:4000] + ("\n…[truncated]" if len(resume_text) > 4000 else ""))
+                    st.text(resume_text[:4000] + ("\n...[truncated]" if len(resume_text) > 4000 else ""))
             else:
                 st.warning("No selectable text found. If this is a scanned PDF, run OCR first.")
         except Exception as exc:
@@ -390,17 +341,17 @@ with left:
             st.error(f"Could not read this file: {exc}")
     elif st.session_state["sample_loaded"]:
         resume_text = SAMPLE_RESUME
-        st.info("Using **Sample Resume (Alex Rivera — Data Analyst)**")
+        st.info("Using sample resume: Alex Rivera (Data Analyst)")
         with st.expander("Preview sample resume"):
             st.text(resume_text)
     else:
         resume_text = ""
-        st.caption("Upload your resume above, or click **Load sample resume & job** in the sidebar.")
+        st.markdown('<p class="muted-note">Upload a file above, or click <strong>Load sample resume &amp; job</strong> in the sidebar.</p>', unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 with right:
-    st.markdown('<div class="card">', unsafe_allow_html=True)
-    st.markdown('<div class="step-badge">Step 02</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.markdown('<div class="step-label">Step 2</div>', unsafe_allow_html=True)
     st.markdown("### Target Role")
     c1, c2 = st.columns(2)
     with c1:
@@ -411,7 +362,7 @@ with right:
         "Job description",
         key="jd_input",
         height=165,
-        placeholder="Paste the responsibilities, requirements, and skills from the job advert…",
+        placeholder="Paste the responsibilities, requirements, and skills from the job posting...",
     )
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -421,22 +372,22 @@ has_resume = bool(resume_text and resume_text.strip())
 has_jd = bool(job_description and job_description.strip())
 
 st.markdown(f"""
-<div class="status-bar">
-  <span class="pill {'ready' if has_key else ''}">{'✓' if has_key else '○'} Groq API Key</span>
-  <span class="pill {'ready' if has_resume else ''}">{'✓' if has_resume else '○'} Resume Loaded</span>
-  <span class="pill {'ready' if has_jd else ''}">{'✓' if has_jd else '○'} Target Job Description</span>
+<div class="status-row">
+  <span class="status-chip {'done' if has_key else ''}">{'[Ready]' if has_key else '[Pending]'} Groq API Key</span>
+  <span class="status-chip {'done' if has_resume else ''}">{'[Ready]' if has_resume else '[Pending]'} Resume</span>
+  <span class="status-chip {'done' if has_jd else ''}">{'[Ready]' if has_jd else '[Optional for Review]'} Job Description</span>
 </div>
 """, unsafe_allow_html=True)
 
 # ---------------------------- Tools --------------------------------------
-st.markdown('<div class="step-badge">Step 03</div>', unsafe_allow_html=True)
+st.markdown('<div class="step-label">Step 3</div>', unsafe_allow_html=True)
 st.markdown("### Choose Your Career Tool")
 
 tab1, tab2, tab3, tab4 = st.tabs([
-    "🧭 Resume Review",
-    "🎯 ATS Match",
-    "✍️ Tailor Resume",
-    "🎤 Interview Prep",
+    "Resume Review",
+    "ATS Match",
+    "Tailor Resume",
+    "Interview Prep",
 ])
 
 SYSTEM = """You are CareerCraft AI, a careful professional resume and career assistant.
@@ -457,7 +408,7 @@ def run_task(task_name: str, instruction: str, result_key: str):
         st.error("Paste the target job description first.")
         return
     try:
-        with st.spinner(f"CareerCraft is preparing your {task_name.lower()}…"):
+        with st.spinner(f"Preparing your {task_name.lower()}..."):
             client = get_client(api_key.strip())
             prompt = f"""TASK: {task_name}
 CANDIDATE JOB TITLE: {job_title or 'Not specified'}
@@ -481,7 +432,7 @@ If the resume is longer than the supplied text, state that the analysis is based
 
 
 with tab1:
-    st.markdown("Review your resume for clarity, impact, structure, and credibility. *(Job description optional)*")
+    st.markdown('<p class="muted-note">Review your resume for clarity, impact, structure, and credibility. Job description is optional.</p>', unsafe_allow_html=True)
     if st.button("Review my resume", type="primary", key="review_btn"):
         run_task("Resume review", """Assess the resume. Return:
 1. Overall first impression.
@@ -495,7 +446,7 @@ Do not provide a numeric score unless you explain that it is a subjective heuris
         render_result("Your Resume Review", st.session_state["result_resume_review"], "resume_review")
 
 with tab2:
-    st.markdown("Compare your resume against the job description. Treats keyword coverage as a practical estimate, not a real ATS.")
+    st.markdown('<p class="muted-note">Compare your resume against the job description. Keyword coverage is a practical estimate, not a real ATS score.</p>', unsafe_allow_html=True)
     if st.button("Analyze ATS alignment", type="primary", key="ats_btn"):
         run_task("ATS alignment analysis", """Compare the resume with the job description. Return:
 1. A clearly labelled estimated alignment score out of 100 and explain the heuristic used.
@@ -509,7 +460,7 @@ Never imply access to an actual employer ATS.""", "ats_alignment")
         render_result("ATS Alignment Report", st.session_state["result_ats_alignment"], "ats_alignment")
 
 with tab3:
-    st.markdown("Create targeted wording for the role while keeping your real experience intact.")
+    st.markdown('<p class="muted-note">Create targeted wording for the role while keeping your real experience intact.</p>', unsafe_allow_html=True)
     tailor_style = st.selectbox(
         "Writing style",
         ["Professional and concise", "Achievement-focused", "Early-career / entry-level"],
@@ -528,7 +479,7 @@ Keep names, dates, qualifications, and employers unchanged. Do not fabricate met
         render_result("Tailored Resume Suggestions", st.session_state["result_tailored_resume"], "tailored_resume")
 
 with tab4:
-    st.markdown("Practice likely questions for the role and prepare evidence-based STAR answers.")
+    st.markdown('<p class="muted-note">Practice likely questions for the role and prepare evidence-based STAR answers.</p>', unsafe_allow_html=True)
     if st.button("Generate interview prep", type="primary", key="interview_btn"):
         run_task("Interview preparation", """Generate:
 1. Eight likely interview questions based on this job description and resume.
@@ -540,9 +491,8 @@ Do not invent stories or achievements.""", "interview_prep")
     if st.session_state.get("result_interview_prep"):
         render_result("Interview Preparation Pack", st.session_state["result_interview_prep"], "interview_prep")
 
-st.markdown("---")
-st.markdown("""
-<div class="small-muted" style="text-align:center;padding:.4rem 0 1rem">
-  CareerCraft AI · Built with Streamlit + Groq · AI outputs can be inaccurate; verify every detail before applying.
-</div>
-""", unsafe_allow_html=True)
+st.divider()
+st.markdown(
+    '<p class="muted-note" style="text-align:center;">CareerCraft AI · Built with Streamlit + Groq · Verify every detail before applying.</p>',
+    unsafe_allow_html=True,
+)
